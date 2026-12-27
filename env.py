@@ -39,11 +39,14 @@ class WikiEnv:
             self.lookup_keyword = ""
             self.lookup_index = 0
 
+            # Section 3.1: return first 5 sentences of the Wikipedia page
             return " ".join(self.sentences[:5])
 
+        # Section 3.1: return error/fallback instead of crashing when entity is not found
         return f"Could not find [{entity}]."
 
     def lookup(self, keyword: str) -> str:
+        # Section 3.1: return next sentence containing keyword (simulates Ctrl+F)
         if keyword.lower() != self.lookup_keyword.lower():
             self.lookup_keyword = keyword
             self.lookup_index = 0
@@ -59,6 +62,7 @@ class WikiEnv:
         return "No more results"
 
     def finish(self, answer: str) -> str:
+        # Section 3.1: finish[answer] terminates the task with the final answer
         return answer
 
 

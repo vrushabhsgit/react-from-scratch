@@ -40,12 +40,15 @@ def run_agent(
     max_steps: int | None = None,
 ) -> tuple[str | None, str]:
     if max_steps is None:
+        # Section 3.2: step caps (7 for HotpotQA, 5 for FEVER)
         max_steps = 1 if mode == "cot" else (5 if task == "fever" else 7)
 
     sys_prompt, examples = get_prompts(task, mode)
     prefix = "Claim:" if task == "fever" else "Question:"
+    # Section 2: append-only trajectory holds shared context (thoughts, actions, observations)
     trajectory = f"{prefix} {question}\n"
 
+    # Section 3.2: CoT baseline (reasoning only, no tool calls)
     if mode == "cot":
         llm_out = ask_llm(
             trajectory + "Thought: ",
@@ -71,6 +74,7 @@ def run_agent(
     env = WikiEnv()
     cue = "Thought" if mode == "react" else "Action"
 
+    # Section 2 & 3.2: interleaved Thought-Action-Observation loop (Act skips Thought)
     for step in range(1, max_steps + 1):
         llm_out = ask_llm(
             trajectory + f"{cue} {step}: ",
@@ -95,6 +99,7 @@ def run_agent(
         elif action == "lookup" and arg:
             obs = env.lookup(arg)
         else:
+            # Recovery: feed format error back as Observation so the model can self-correct
             obs = "Invalid action. Use Search[entity], Lookup[string], or Finish[answer]."
 
         obs_text = f"Observation {step}: {obs}\n"

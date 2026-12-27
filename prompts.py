@@ -1,3 +1,4 @@
+# Section 3.2: few-shot ReAct trajectories for HotpotQA
 HOTPOTQA_EXAMPLES = """Question: In which Indian state was the first Prime Minister of India born?
 Thought 1: I need to search for Prime Minister of India to find who the first one was.
 Action 1: Search[Prime Minister of India]
@@ -51,6 +52,7 @@ Action N: <one of Search[...], Lookup[...], or Finish[...]>
 Never write Observation yourself. Stop immediately after Action N and wait for Observation N.
 """
 
+# Section 3.2: few-shot ReAct trajectories for FEVER
 FEVER_EXAMPLES = """Claim: ISRO is headquartered in Bengaluru.
 Thought 1: I need to search for ISRO to verify its headquarters.
 Action 1: Search[ISRO]
@@ -150,6 +152,7 @@ Never write Thought or Observation yourself. Stop immediately after Action N and
 
 
 def strip_thoughts(examples: str) -> str:
+    # Section 3.2: Act-only baseline removes Thought lines from ReAct trajectories
     return "\n".join(
         line for line in examples.splitlines() if not line.startswith("Thought ")
     )
@@ -201,6 +204,7 @@ Stop immediately after Action N and wait for Observation N.
 
 
 def strip_thoughts(examples: str) -> str:
+    # Section 3.2: Act-only baseline removes Thought lines from ReAct trajectories
     return "\n".join(
         line for line in examples.splitlines() if not line.startswith("Thought ")
     )

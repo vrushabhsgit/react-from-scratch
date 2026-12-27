@@ -14,6 +14,7 @@ def ask_llm(
     use_stop: bool = True,
 ) -> str:
     user_content = f"{examples}\n{trajectory}"
+    # Section 3.2: stop before Observation so the model never hallucinates tool output
     stop_seqs = ["\nObservation", "Observation:"] if use_stop else None
 
     response = client.chat.completions.create(
@@ -22,6 +23,7 @@ def ask_llm(
             {"role": "system", "content": system_instruction},
             {"role": "user", "content": user_content},
         ],
+        # Section 3.2: greedy decoding for reproducible traces
         temperature=0,
         stop=stop_seqs,
     )
