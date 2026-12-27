@@ -1,5 +1,7 @@
 import requests
 import re
+from llm import ask_llm
+from parser import parse_action
 
 
 class WikiEnv:
@@ -81,3 +83,56 @@ if __name__ == "__main__":
 
     print("\n--- 6. Finish ---")
     print(env.finish("Front Row"))
+
+
+def run_react(question: str, max_steps: int = 7) -> tuple[str | None, str]:
+    env = WikiEnv()
+    trajectory = f"Question: {question}\n"
+
+    for step in range(1, max_steps + 1):
+        # 1. Ask the LLM for the next Thought + Action
+        llm_out = ask_llm(trajectory + f"Thought {step}: ")
+        step_text = f"Thought {step}: {llm_out.strip()}\n"
+        trajectory += step_text
+        print(step_text, end="")
+
+        # 2. Extract (action, arg)
+        action, arg = parse_action(llm_out)
+
+        # 3. Route to the matching tool (or recover on bad format)
+        if action == "finish":
+            print(f"\nFinal Answer: {arg}")
+            return arg, trajectory
+        elif action == "search":
+            obs = env.search(arg)
+        elif action == "lookup":
+            obs = env.lookup(arg)
+        elif action is None:
+            obs = "Invalid action. Use search[entity], lookup[string], or finish[answer]."
+
+        # 4. Append the real observation so the next step can read it
+        obs_text = f"Observation {step}: {obs}\n"
+        trajectory += obs_text
+        print(obs_text, end="")
+
+    print(f"\nStopped: reached max_steps ({max_steps}) without finish[].")
+    return None, trajectory
+
+
+if __name__ == "__main__":
+    question = (
+        "Aside from the Apple Remote, what other device can control "
+        "the program Apple Remote was originally designed to interact with?"
+    )
+    answer, trajectory = run_react(question)
+
+    steps = sum(1 for line in trajectory.splitlines() if line.startswith("Thought "))
+    print(f"\nSteps taken: {steps}")
+    print(f"Answer: {answer}")
+
+    passed = (
+        steps == 4
+        and answer is not None
+        and "keyboard function keys" in answer.lower()
+    )
+    print("PASS" if passed else "CHECK OUTPUT (see notes below)")
